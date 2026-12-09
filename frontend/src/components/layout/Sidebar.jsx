@@ -9,6 +9,7 @@ import { can } from '../../utils/roles'
 export function Sidebar({ userRole = 'admin' }) {
   const navItems = [
     { label: 'Lead Pipeline', path: '/pipeline', action: 'view_pipeline' },
+    { label: 'Hackathons', path: '/hackathons', action: 'view_pipeline' },
     { label: 'My Leads', path: '/my-leads', action: 'claim_leads' },
     { label: 'Enrichment Queue', path: '/enrichment', action: 'enrich_contact' },
     { label: 'Enrichment History', path: '/enrichment/history', action: 'enrich_contact' },
@@ -72,3 +73,4 @@ export function Sidebar({ userRole = 'admin' }) {
     </aside>
   )
 }
+
