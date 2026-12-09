@@ -20,7 +20,7 @@ import Outcomes from './pages/CampaignManager/Outcomes'
 import SystemHealthDashboard from './pages/SystemHealth/index'
 import ErrorCenterPage from './pages/ErrorCenter/index'
 import UsersPage from './pages/Admin/Users'
-
+import SettingsPage from './pages/Admin/Settings'
 
 function PlaceholderPage({ title, description, roleRequirement }) {
   return (
@@ -271,6 +271,18 @@ export default function App() {
               )
             }
           />
+
+          <Route
+            path="/admin/settings"
+            element={
+              currentUser ? (
+                <SettingsPage currentUser={currentUser} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          
           <Route path="/" element={<Navigate to="/pipeline" replace />} />
           <Route
             path="*"

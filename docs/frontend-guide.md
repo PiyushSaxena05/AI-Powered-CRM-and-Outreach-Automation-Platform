@@ -422,3 +422,13 @@ Colors, score bands, and radii are defined in `src/styles/tokens.css`:
 - An admin cannot deactivate their own account: their switch is disabled, with a tooltip.
 - Loads the list from `GET /users`, creates users with `POST /users` and changes role / active status with `PATCH /users/{id}`, all through `src/api/users.js`. With `VITE_USE_MOCKS=true`, or when the list endpoint is unavailable (network error, HTTP 404/501/502/503/504), it shows sample data from `src/mocks/sampleUsers.js` with a banner and changes stay local. With a real backend, every error (401/403/409/500) is shown. `/users` is not in `contracts/openapi.yaml` yet, so the required contract is documented at the top of `src/api/users.js`.
 - Props: `currentUser` (falls back to `auth_user` in localStorage).
+
+
+### FE-41: Admin API Keys & Scraper Army Management UI
+- **Files**: `src/pages/Admin/Settings.jsx`, `src/pages/Admin/Sources.jsx`, `src/api/adminSettings.js`, `src/App.jsx`
+- **Route**: `/admin/settings`
+- Admin-only: any other role is redirected to `/pipeline` (uses `can(role, 'manage_sources_budgets')` from `utils/roles.js`).
+- **API Keys tab**: ContactOut, Snov.io, Hunter / Verifier and Gemini keys are shown masked (`sk-...xxxx`). "Update key" opens a password field and calls `PUT /admin/settings/keys`, then shows a masked confirmation. The raw key is never stored, logged or displayed, and the field is cleared after saving or cancelling.
+- **Scraper Army tab**: lists each source with status, concurrency and schedule, a pause/resume switch (`PATCH /admin/sources/{key}`) and a "Run test" button (`POST /admin/sources/{key}/test`) that shows the result.
+- With `VITE_USE_MOCKS=true`, or when the list endpoints are unavailable (network error, HTTP 404/501/502/503/504), sample data is shown with a banner and changes stay local. With a real backend every error (401/403/500) is shown.
+- BE-66 (`/admin/settings/keys`) is not built yet. The requested contract for the keys and sources endpoints is documented at the top of `src/api/adminSettings.js`.
