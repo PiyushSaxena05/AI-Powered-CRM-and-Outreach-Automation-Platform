@@ -12,6 +12,7 @@ export function Sidebar({ userRole = 'admin' }) {
     { label: 'My Leads', path: '/my-leads', action: 'claim_leads' },
     { label: 'Enrichment Queue', path: '/enrichment', action: 'enrich_contact' },
     { label: 'Enrichment History', path: '/enrichment/history', action: 'enrich_contact' },
+    { label: 'HR Contacts', path: '/hr-contacts', action: 'view_pipeline' },
     { label: 'Campaign Manager', path: '/campaigns', action: 'review_drafts' },
     { label: 'Suppression List', path: '/suppression', action: 'manage_suppression' },
     { label: 'System Health', path: '/system-health', action: 'view_system_health' },

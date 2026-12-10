@@ -20,7 +20,7 @@ import Outcomes from './pages/CampaignManager/Outcomes'
 import SystemHealthDashboard from './pages/SystemHealth/index'
 import ErrorCenterPage from './pages/ErrorCenter/index'
 import UsersPage from './pages/Admin/Users'
-
+import HRContactsPage from './pages/HRContacts/index'
 
 function PlaceholderPage({ title, description, roleRequirement }) {
   return (
@@ -191,6 +191,12 @@ export default function App() {
             path="/enrichment/history"
             element={
               currentUser ? <History /> : <Navigate to="/login" replace />
+            }
+          />
+          <Route
+            path="/hr-contacts"
+            element={
+              currentUser ? <HRContactsPage /> : <Navigate to="/login" replace />
             }
           />
           <Route
