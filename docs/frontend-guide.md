@@ -424,6 +424,13 @@ Colors, score bands, and radii are defined in `src/styles/tokens.css`:
 - Props: `currentUser` (falls back to `auth_user` in localStorage).
 
 
+### FE-39: HR Contacts Directory Page
+- **Files**: `src/pages/HRContacts/index.jsx`, `src/api/contacts.js` (tests in `HRContacts.test.jsx`). Route `/hr-contacts` is wired in `App.jsx` and linked from `Sidebar.jsx` ("HR Contacts", visible to every role that can open the pipeline).
+- Table of verified HR / recruiter contacts: Name, Role / Title, Company, Verified Email (with a Valid / Risky / Undeliverable / Unverified badge), Phone, LinkedIn and Last Verified date. Missing values show a dash.
+- Search (name, company or email, sent after a short pause) and a verification status filter (`All`, `Valid`, `Risky`). Both go to `GET /contacts` as `search` and `verification_status`, together with `page` and `page_size`. 
+- LinkedIn links open in a new tab (`target="_blank"` with `rel="noopener noreferrer"`). Only `http(s)` URLs are rendered as links; anything else is shown as a dash.
+- With `VITE_USE_MOCKS=true`, or when the endpoint is unavailable (network error, HTTP 404, 501, 502, 503 or 504), sample data is shown with a visible notice and without any console output. Other errors such as 401 or 403 are not hidden and show an error banner with a Retry button. Simultaneous identical loads share one request.
+- **Known gaps**: `GET /contacts` (BE-62) is not in the backend or `contracts/openapi.yaml` yet, so the expected request and response are documented at the top of `src/api/contacts.js`. The filter value `valid` is assumed to map to the database status `deliverable`.
 ### FE-41: Admin API Keys & Scraper Army Management UI
 - **Files**: `src/pages/Admin/Settings.jsx`, `src/pages/Admin/Sources.jsx`, `src/api/adminSettings.js`, `src/App.jsx`
 - **Route**: `/admin/settings`
