@@ -21,6 +21,9 @@ import SystemHealthDashboard from './pages/SystemHealth/index'
 import ErrorCenterPage from './pages/ErrorCenter/index'
 import UsersPage from './pages/Admin/Users'
 import HRContactsPage from './pages/HRContacts/index'
+import SettingsPage from './pages/Admin/Settings'
+import HackathonsPage from './pages/Hackathons'
+
 
 function PlaceholderPage({ title, description, roleRequirement }) {
   return (
@@ -163,6 +166,7 @@ export default function App() {
             }
           />
           <Route path="/kitchen" element={<KitchenSinkPage />} />
+          <Route path="/hackathons" element={currentUser ? <HackathonsPage /> : <Navigate to="/login" replace />} />
           <Route
             path="/my-leads"
             element={
@@ -277,6 +281,18 @@ export default function App() {
               )
             }
           />
+
+          <Route
+            path="/admin/settings"
+            element={
+              currentUser ? (
+                <SettingsPage currentUser={currentUser} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          
           <Route path="/" element={<Navigate to="/pipeline" replace />} />
           <Route
             path="*"
@@ -296,3 +312,5 @@ export default function App() {
     </BrowserRouter>
   )
 }
+
+

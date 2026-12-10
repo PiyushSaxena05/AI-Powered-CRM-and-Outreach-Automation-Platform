@@ -431,3 +431,11 @@ Colors, score bands, and radii are defined in `src/styles/tokens.css`:
 - LinkedIn links open in a new tab (`target="_blank"` with `rel="noopener noreferrer"`). Only `http(s)` URLs are rendered as links; anything else is shown as a dash.
 - With `VITE_USE_MOCKS=true`, or when the endpoint is unavailable (network error, HTTP 404, 501, 502, 503 or 504), sample data is shown with a visible notice and without any console output. Other errors such as 401 or 403 are not hidden and show an error banner with a Retry button. Simultaneous identical loads share one request.
 - **Known gaps**: `GET /contacts` (BE-62) is not in the backend or `contracts/openapi.yaml` yet, so the expected request and response are documented at the top of `src/api/contacts.js`. The filter value `valid` is assumed to map to the database status `deliverable`.
+### FE-41: Admin API Keys & Scraper Army Management UI
+- **Files**: `src/pages/Admin/Settings.jsx`, `src/pages/Admin/Sources.jsx`, `src/api/adminSettings.js`, `src/App.jsx`
+- **Route**: `/admin/settings`
+- Admin-only: any other role is redirected to `/pipeline` (uses `can(role, 'manage_sources_budgets')` from `utils/roles.js`).
+- **API Keys tab**: ContactOut, Snov.io, Hunter / Verifier and Gemini keys are shown masked (`sk-...xxxx`). "Update key" opens a password field and calls `PUT /admin/settings/keys`, then shows a masked confirmation. The raw key is never stored, logged or displayed, and the field is cleared after saving or cancelling.
+- **Scraper Army tab**: lists each source with status, concurrency and schedule, a pause/resume switch (`PATCH /admin/sources/{key}`) and a "Run test" button (`POST /admin/sources/{key}/test`) that shows the result.
+- With `VITE_USE_MOCKS=true`, or when the list endpoints are unavailable (network error, HTTP 404/501/502/503/504), sample data is shown with a banner and changes stay local. With a real backend every error (401/403/500) is shown.
+- BE-66 (`/admin/settings/keys`) is not built yet. The requested contract for the keys and sources endpoints is documented at the top of `src/api/adminSettings.js`.
