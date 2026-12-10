@@ -22,6 +22,7 @@ import ErrorCenterPage from './pages/ErrorCenter/index'
 import UsersPage from './pages/Admin/Users'
 import SettingsPage from './pages/Admin/Settings'
 import HackathonsPage from './pages/Hackathons'
+import MyLeadsPage from './pages/MyLeads/index'
 
 
 function PlaceholderPage({ title, description, roleRequirement }) {
@@ -170,11 +171,7 @@ export default function App() {
             path="/my-leads"
             element={
               currentUser ? (
-                <PlaceholderPage
-                  title="My Assigned Leads (FE-14)"
-                  description="Review and manage fresher opportunities claimed by or assigned to you."
-                  roleRequirement="researcher, admin"
-                />
+                <MyLeadsPage currentUser={currentUser} />
               ) : (
                 <Navigate to="/login" replace />
               )
