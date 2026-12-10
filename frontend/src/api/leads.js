@@ -212,3 +212,16 @@ export async function getLeadById(id) {
     throw err
   }
 }
+
+export async function claimLead(id) {
+  if (USE_MOCKS) {
+    return {
+      success: true,
+      lead_id: id,
+    }
+  }
+
+  return apiClient(`/leads/${id}/claim`, {
+    method: 'POST',
+  })
+}
