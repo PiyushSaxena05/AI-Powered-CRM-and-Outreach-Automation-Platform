@@ -1,3 +1,4 @@
+import { CommandPalette } from './components/common/CommandPalette'
 import React, { useState, useEffect } from 'react'
 import {
   BrowserRouter,
@@ -112,6 +113,7 @@ function MainLayout({ user, onLogout, children }) {
         }}
       >
         <Header user={user} onLogout={onLogout} />
+        <CommandPalette userRole={user?.role} />
         <main style={{ flex: 1 }}>{children}</main>
       </div>
     </div>
