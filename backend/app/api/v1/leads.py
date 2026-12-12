@@ -4,6 +4,7 @@ Supports listing with filters, pagination, lead detail drawer view, and atomic c
 """
 
 import json
+from datetime import datetime
 from typing import Optional, List, Literal
 from fastapi import APIRouter, Depends, Query, HTTPException, status
 from pydantic import BaseModel
@@ -32,6 +33,10 @@ class LeadSummaryDTO(BaseModel):
     experience_max: Optional[int] = None
     salary_text: Optional[str] = None
     location: Optional[str] = None
+    event_location: Optional[str] = None
+    event_start_date: Optional[datetime] = None
+    event_end_date: Optional[datetime] = None
+    registration_deadline: Optional[datetime] = None
     status: str
     score: int
     score_band: str
@@ -108,6 +113,9 @@ def list_leads(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=100),
     source: Optional[str] = None,
+    opportunity_type: Optional[Literal[
+        "job", "startup", "internship", "hackathon", "college"
+    ]] = None,
     experience_min: Optional[int] = Query(default=None, ge=0),
     experience_max: Optional[int] = Query(default=None, ge=0),
     score_band: Optional[Literal["high", "medium", "low", "suppressed"]] = None,
@@ -142,6 +150,7 @@ def list_leads(
 
     filters = {
         "source": source,
+        "opportunity_type": opportunity_type,
         "experience_min": experience_min,
         "experience_max": experience_max,
         "score_band": score_band,

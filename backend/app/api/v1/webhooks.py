@@ -3,6 +3,7 @@ Ingestion & Provider Webhook Endpoints.
 """
 
 import hmac
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
@@ -37,6 +38,10 @@ class RawScraperItem(BaseModel):
     salary_text: Optional[str] = None
     location: Optional[str] = None
     published_at: Optional[str] = None
+    event_location: Optional[str] = None
+    event_start_date: Optional[datetime] = None
+    event_end_date: Optional[datetime] = None
+    registration_deadline: Optional[datetime] = None
 
     @field_validator("source_identifier", "company_name", "title")
     @classmethod
@@ -147,7 +152,9 @@ def scraper_ingest(payload: ScraperIngestPayload):
 
         # 2a. Dedup: find existing rows by (source_id, identifier) or URL.
         cur.execute(
-            """SELECT id, source_id, source_identifier, source_url, title
+            """SELECT id, source_id, source_identifier, source_url, title,
+                      event_location, event_start_date, event_end_date,
+                      registration_deadline
                FROM opportunities
                WHERE (source_id = %s AND source_identifier = ANY(%s))
                   OR source_url = ANY(%s)""",
@@ -169,7 +176,21 @@ def scraper_ingest(payload: ScraperIngestPayload):
             )
             if not match["is_exact_source_match"]:
                 new_items.append(item)
-            elif candidates[0]["title"] != item.title:
+            elif (
+                candidates[0]["title"] != item.title
+                or candidates[0].get("event_location") != (
+                    item.event_location if item.opportunity_type == "hackathon" else None
+                )
+                or candidates[0].get("event_start_date") != (
+                    item.event_start_date if item.opportunity_type == "hackathon" else None
+                )
+                or candidates[0].get("event_end_date") != (
+                    item.event_end_date if item.opportunity_type == "hackathon" else None
+                )
+                or candidates[0].get("registration_deadline") != (
+                    item.registration_deadline if item.opportunity_type == "hackathon" else None
+                )
+            ):
                 updates.append((item, candidates[0]["id"]))
             else:
                 counts["skipped"] += 1
@@ -201,12 +222,20 @@ def scraper_ingest(payload: ScraperIngestPayload):
             cur.executemany(
                 """INSERT INTO opportunities
                    (organization_id, type, title, description, salary_text, location,
+                    event_location, event_start_date, event_end_date,
+                    registration_deadline,
                     source_id, source_url, source_identifier, published_at,
                     extraction_details)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                           %s, %s, %s, %s, %s)
                    ON CONFLICT DO NOTHING""",
                 [(org_ids[norm[i.source_identifier]], i.opportunity_type, i.title,
-                  i.description, i.salary_text, i.location, source_id, i.source_url,
+                  i.description, i.salary_text, i.location,
+                  i.event_location if i.opportunity_type == "hackathon" else None,
+                  i.event_start_date if i.opportunity_type == "hackathon" else None,
+                  i.event_end_date if i.opportunity_type == "hackathon" else None,
+                  i.registration_deadline if i.opportunity_type == "hackathon" else None,
+                  source_id, i.source_url,
                   i.source_identifier, i.published_at or None,
                   Jsonb({"experience_text": i.experience_text}))
                  for i in new_items],
@@ -217,8 +246,15 @@ def scraper_ingest(payload: ScraperIngestPayload):
             cur.executemany(
                 """UPDATE opportunities SET title = %s, description = COALESCE(%s, description),
                    salary_text = COALESCE(%s, salary_text), location = COALESCE(%s, location),
+                   event_location = %s, event_start_date = %s, event_end_date = %s,
+                   registration_deadline = %s,
                    updated_at = (NOW() AT TIME ZONE 'UTC') WHERE id = %s""",
-                [(i.title, i.description, i.salary_text, i.location, oid)
+                [(i.title, i.description, i.salary_text, i.location,
+                  i.event_location if i.opportunity_type == "hackathon" else None,
+                  i.event_start_date if i.opportunity_type == "hackathon" else None,
+                  i.event_end_date if i.opportunity_type == "hackathon" else None,
+                  i.registration_deadline if i.opportunity_type == "hackathon" else None,
+                  oid)
                  for i, oid in updates],
             )
             counts["updated"] = len(updates)
