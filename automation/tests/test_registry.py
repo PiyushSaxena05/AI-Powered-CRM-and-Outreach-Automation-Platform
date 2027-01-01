@@ -528,6 +528,7 @@ class TestLoadRegistryFromDb:
             "naukri": "https://naukri.com",
             "apna": "https://apna.co",
             "hackathons": "https://unstop.com",
+            "mlh": "https://mlh.io/seasons/2025/events",
             "college_tpo": "https://colleges.example.edu",
             "startups": "https://workatastartup.com",
             "workindia": "https://www.workindia.in",
@@ -632,4 +633,3 @@ class TestLoadRegistryFromDb:
             assert entry["scraper_cls"] is MockCls
         finally:
             _SCRAPER_CLASS_MAP["college_tpo"] = original
-

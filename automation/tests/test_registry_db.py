@@ -129,6 +129,7 @@ _SEED_ENABLED = [
     ("college_tpo", "TPO Public Directories",     "https://colleges.example.edu"),
     ("hackathons",  "Devpost & Unstop",           "https://unstop.com"),
     ("internshala", "Internshala",                "https://internshala.com"),
+    ("mlh",         "Major League Hacking",       "https://mlh.io/seasons/2025/events"),
     ("naukri",      "Naukri Freshers",            "https://www.naukri.com/fresher-jobs"),
     ("startups",    "YCombinator Workatastartup", "https://workatastartup.com"),
     ("workindia",   "WorkIndia",                  "https://www.workindia.in"),

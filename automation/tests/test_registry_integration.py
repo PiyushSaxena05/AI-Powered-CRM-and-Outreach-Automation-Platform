@@ -59,6 +59,7 @@ _SEED_ENABLED_ROWS: List[tuple] = [
     ("college_tpo", "TPO Public Directories",      "https://colleges.example.edu",        True, "healthy"),
     ("hackathons",  "Devpost & Unstop",            "https://unstop.com",                  True, "healthy"),
     ("internshala", "Internshala",                 "https://internshala.com",             True, "healthy"),
+    ("mlh",         "Major League Hacking",        "https://mlh.io/seasons/2025/events", True, "healthy"),
     ("naukri",      "Naukri Freshers",             "https://www.naukri.com/fresher-jobs", True, "healthy"),
     ("startups",    "YCombinator Workatastartup",  "https://workatastartup.com",          True, "healthy"),
     ("workindia",   "WorkIndia",                   "https://www.workindia.in",             True, "healthy"),
@@ -67,7 +68,7 @@ _SEED_ENABLED_ROWS: List[tuple] = [
 # All source IDs present in the seed (enabled + disabled)
 _ALL_SEED_SOURCE_IDS = {
     "internshala", "naukri", "apna", "workindia",
-    "shine", "hackathons", "college_tpo", "startups",
+    "shine", "hackathons", "college_tpo", "startups", "mlh",
 }
 
 # Source IDs that are enabled=TRUE in the seed
@@ -236,9 +237,9 @@ class TestLoadRegistryFromDbWithSeedData:
         finally:
             _SCRAPER_CLASS_MAP["naukri"] = original
 
-    def test_all_seven_enabled_seed_sources_can_appear_when_all_registered(self):
+    def test_all_enabled_seed_sources_can_appear_when_all_registered(self):
         """
-        If every scraper is registered, all 7 enabled seed sources appear.
+        If every scraper is registered, all enabled seed sources appear.
         """
         originals = dict(_SCRAPER_CLASS_MAP)
         try:
@@ -282,10 +283,12 @@ class TestGetScraperClassWithSeedData:
 
     def test_all_enabled_healthy_seed_sources_reach_not_implemented_error(self):
         """
-        All 7 enabled seed sources pass the DB gate and reach
-        NotImplementedError (because no scraper class is registered yet).
+        Enabled seed sources without an implementation pass the DB gate and
+        reach NotImplementedError.
         """
         for source_id in _ENABLED_SEED_SOURCE_IDS:
+            if source_id == "mlh":
+                continue
             conn = _seed_conn()
             with pytest.raises(NotImplementedError, match="not been implemented yet"):
                 get_scraper_class(source_id, conn=conn)
